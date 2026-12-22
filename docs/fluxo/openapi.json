@@ -1,0 +1,150 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "version": "1.0.0",
+    "title": "Classificação do torneio",
+    "description": "Consulte o resumo da classificação e depois use GraphQL para obter apenas os nomes e pontos."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:4100",
+      "description": "Execução local"
+    }
+  ],
+  "paths": {
+    "/standings": {
+      "get": {
+        "tags": [
+          "Fluxo local"
+        ],
+        "summary": "Consultar classificação",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "player": {
+                        "type": "string"
+                      },
+                      "heroes": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "points": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "player": "Lia",
+                    "heroes": [
+                      "Sol",
+                      "Pico"
+                    ],
+                    "points": 940
+                  },
+                  {
+                    "player": "Sam",
+                    "heroes": [
+                      "Lumen"
+                    ],
+                    "points": 650
+                  }
+                ]
+              }
+            }
+          },
+          "204": {
+            "description": "Fora da janela de publicação"
+          }
+        },
+        "parameters": [
+          {
+            "name": "view",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "summary",
+            "required": false
+          }
+        ]
+      }
+    },
+    "/graphql": {
+      "get": {
+        "tags": [
+          "Fluxo local"
+        ],
+        "summary": "Selecionar nome e pontos",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "latest": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "player": {
+                                "type": "string"
+                              },
+                              "points": {
+                                "type": "integer"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "latest": [
+                      {
+                        "player": "Lia",
+                        "points": 940
+                      },
+                      {
+                        "player": "Sam",
+                        "points": 650
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{latest{player points}}",
+            "required": true
+          }
+        ]
+      }
+    }
+  }
+}
